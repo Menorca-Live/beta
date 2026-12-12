@@ -1,0 +1,51 @@
+{
+  "name": "Menorca live Beta",
+  "short_name": "ML Beta",
+  "description": "Versión de pruebas de Menorca live",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08262e",
+  "theme_color": "#0e5a6b",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "media/beta/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "media/beta/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "media/beta/icon-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./compartir-foto",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "fotos",
+          "accept": [
+            "image/*",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp",
+            ".heic"
+          ]
+        }
+      ]
+    }
+  },
+  "id": "/beta/"
+}

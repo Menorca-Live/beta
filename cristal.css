@@ -1,0 +1,255 @@
+/* Diseño «cristal» (vidrio de día). Solo lo carga la beta: lo añade scripts/publicar-beta.mjs.
+   Todo cuelga de html.cristal. El desenfoque va solo en lo que flota (barra, controles, ficha, pestañas):
+   las tarjetas de las listas son blancas translúcidas sin desenfoque, para que el móvil no sufra al deslizar. */
+.cristal{color-scheme:light;
+  --bg:#dfeaef;--card:#ffffffc7;--ink:#0c2a3a;--soft:#3c5866;--line:#0c2a3a17;--sea:#006f73;--deep:#0c2a3a;--tq:#00797d;--sun:#e0502b;
+  --vidrio:linear-gradient(160deg,rgba(255,255,255,.9),rgba(238,247,250,.66) 55%,rgba(246,251,252,.78));
+  --desen:blur(14px) saturate(210%);
+  --borde:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 10px 30px rgba(4,30,52,.28);
+  --suave:rgba(12,42,58,.09);--lado:14px;--abajo:calc(92px + env(safe-area-inset-bottom,0px));--arriba:calc(14px + env(safe-area-inset-top,0px));--ficha:330px}
+.cristal body{font-family:'Albert Sans',system-ui,sans-serif}
+/* Un solo tipo de letra; Syne queda para la marca */
+.cristal :is(h1,h2,h3,.hero .t,.day .sc,.when b,.when2 b,.big b,.solOp b,.invita b,.plHoy b,.galVacio b,.ficha b,.about h3,.about .ver b,#panelCapas>b,#nocheHero .big2,.dia h3){font-family:'Albert Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.025em}
+.cristal :is(.ficha,.leaflet-popup-content,.prevSol span,.fig svg text,.brujula text,#nueva button,.recIni){font-family:'Albert Sans',system-ui,sans-serif}
+.cristal header h1{font-family:Syne,sans-serif!important;font-weight:800!important;letter-spacing:-.02em}
+.cristal :focus-visible{outline:2.5px solid #006f73;outline-offset:2px}
+
+/* ---------- barra de arriba ---------- */
+/* El cristal va en ::before: si fuera en la propia barra, el menú de zonas no podría tener el suyo */
+.cristal header{position:fixed;z-index:1200;top:var(--arriba);left:var(--lado);right:var(--lado);height:52px;padding:0 8px 0 18px;background:none;color:var(--ink);gap:8px}
+.cristal header::before,.cristal #nav::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:31px;background:var(--vidrio);-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde)}
+.cristal header>svg{display:none}
+.cristal header h1{font-size:clamp(14px,4.1vw,16px);flex:1;overflow:visible}
+.cristal header h1 span{color:#006f73}
+.cristal.beta header h1::after{position:absolute;left:0;top:-25px;margin:0;padding:0 6px;background:#0c2a3a;font:700 9px/1.6 'Albert Sans',sans-serif}
+.cristal[data-vista=mapa] header{right:76px;padding-right:6px}
+.cristal[data-vista=mapa] :is(header #now,#info,#lang),.cristal:not([data-vista=mapa]) #chips{display:none}
+.cristal #now{font-size:12.5px;color:var(--soft)}.cristal #now b{font-size:15px;color:var(--ink)}.cristal #now .agua{display:none}
+.cristal #info{width:36px;height:36px;border:0;background:var(--suave);color:var(--ink);font:700 15px 'Albert Sans',sans-serif}
+.cristal #lang{background:var(--suave);color:var(--ink);border-radius:18px;padding:0 8px;height:36px;font-weight:600}
+.cristal #chips{position:static;max-width:none;flex:none}
+.cristal #zonaBtn{background:none;box-shadow:none;color:var(--soft);font-size:14px;font-weight:600;min-height:44px;padding:0 10px;gap:4px}
+.cristal #zonaBtn>.ico:first-child,.cristal #zonaBtn i{display:none}
+.cristal #zonaMenu{position:absolute;right:0;top:60px;min-width:200px;padding:8px;border-radius:26px;background:linear-gradient(160deg,#fffffff2,#f1f8fad9);-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde)}
+.cristal #zonaMenu .chip{border-radius:18px;min-height:44px}
+.cristal #zonaMenu .chip.on{background:var(--ink);color:#fff}
+
+/* ---------- mapa ---------- */
+.cristal main{position:static}
+.cristal #v-mapa{position:fixed;inset:0;overflow:hidden}
+.cristal #map{background:#1c5a7d}
+/* Satélite con luz de día: el filtro #luzDeDia lo crea cristal.js. En iPhone, filtros normales (los SVG van lentos) */
+.cristal .leaflet-layer.sat{filter:url(#luzDeDia)}
+@supports (-webkit-touch-callout:none){.cristal .leaflet-layer.sat{filter:brightness(1.4) saturate(1.2) contrast(.9)}}
+.cristal #tip{position:absolute;z-index:1050;left:20px;right:84px;top:calc(var(--arriba) + 64px);gap:8px;align-items:flex-start;color:#fff;text-shadow:0 1px 6px rgba(4,30,52,.55),0 0 1px rgba(4,30,52,.6)}
+.cristal #tip .arrow{width:20px;height:20px;background:none;margin-top:1px}.cristal #tip .arrow .fl{width:19px;height:19px}
+.cristal #tip h2{font-size:16px;line-height:1.25;letter-spacing:-.01em}
+.cristal #tip p{color:#fff;font-size:13.5px;line-height:1.35;margin-top:1px}
+.cristal #alerta{display:none!important}
+.cristal #tip p .fl{display:none}
+.cristal #banners{z-index:1050;left:auto;right:80px;top:calc(var(--arriba) + 64px)}
+.cristal #v-mapa:has(#avisoMapa[style*=grid]) #tip{right:132px}
+.cristal #leyenda{z-index:1050;left:20px;top:calc(var(--arriba) + 128px);border-radius:14px;background:#0c2a3ab8;padding:7px 12px}
+/* La leyenda del viento sobra: ya lo dice el texto de arriba */
+.cristal #v-mapa:has([data-f=viento].on):not(:has([data-f=lluvia].on)) #leyenda{display:none!important}
+.cristal #capas{z-index:1060;right:var(--lado);top:var(--arriba);gap:10px;align-items:flex-end}
+.cristal #capas .capasBtn,.cristal #capas .grupo{background:var(--vidrio);-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde)}
+.cristal #capas .capasBtn{order:-1;width:52px;height:52px}
+.cristal #capas .grupo{display:flex;flex-direction:column;padding:4px;border-radius:26px;gap:0}
+.cristal #capas .grupo button{background:none;box-shadow:none}
+.cristal #capas button .ico{stroke-width:1.9}
+.cristal #capas .grupo button.on,.cristal #capas .capasBtn.on{background:var(--ink);color:#fff}
+.cristal #panelCapas{z-index:1150;right:var(--lado);top:calc(var(--arriba) + 62px);width:min(290px,calc(100% - 28px));max-height:calc(100% - 190px);padding:14px 12px 8px;border-radius:26px;background:linear-gradient(160deg,#fffffff2,#f1f8fadb);-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde)}
+.cristal .leaflet-bottom{bottom:env(safe-area-inset-bottom,0px)}
+.cristal :is(.conHoja,.conPunto) .grupo{display:none!important}
+.cristal .leaflet-control-attribution{background:none!important;color:#ffffffd9;font-size:10px;text-shadow:0 1px 3px #04203a}.cristal .leaflet-control-attribution a{color:inherit}
+
+/* Notas sobre el mapa */
+.cristal .prevSol{top:0;left:0;transform:translate(0,-100%);gap:0}
+.cristal .prevSol span{position:relative;height:30px;min-width:34px;padding:0 9px;justify-content:center;border:0;border-radius:15px 15px 15px 3px;background:#fffffff0!important;color:var(--ink);font-size:14px;font-weight:700;text-shadow:none;box-shadow:0 3px 10px rgba(4,30,52,.35)}
+.cristal .prevSol span::after{content:'';position:absolute;inset:-7px}
+.cristal .prevSol svg{display:none}
+.cristal #map[data-modo=atardecer] .prevSol .atardecer~.amanecer,.cristal #map[data-modo=atardecer] .prevSol .amanecer:has(~.atardecer),
+.cristal #map[data-modo=amanecer] .prevSol .amanecer~.atardecer,.cristal #map[data-modo=amanecer] .prevSol .atardecer:has(~.amanecer){display:none}
+/* Las que son solo del otro momento del día, más discretas */
+.cristal #map[data-modo=atardecer] .prevSol .amanecer,.cristal #map[data-modo=amanecer] .prevSol .atardecer{height:24px;min-width:28px;padding:0 6px;font-size:12px;background:#ffffffb0!important;border-radius:12px 12px 12px 3px}
+.cristal #map .prevSol.sel span{height:40px;min-width:46px;font-size:18px;border-radius:20px 20px 20px 4px;background:#d63f1a!important;color:#fff;box-shadow:0 6px 18px rgba(90,20,0,.45)}
+.cristal .leaflet-marker-icon:has(.prevSol){z-index:900!important}
+.cristal .leaflet-marker-icon:has(.prevSol.sel){z-index:999!important}
+.cristal #map:has(.prevSol) .pinSol{display:none}
+.cristal .reco{width:22px;height:22px;margin:4px;border:0;background:#ffdf8e;animation:none;box-shadow:0 0 0 1.5px #ffffffb3}.cristal .reco .ico{width:13px;height:13px}
+.cristal .pin{width:22px;height:22px;margin:8px 0 0 4px;border:0;border-radius:50%;transform:none;background:#0c2a3ac9!important;box-shadow:0 0 0 1.5px #ffffffb3}
+.cristal .pin svg{transform:none;width:13px;height:13px}
+.cristal .leaflet-popup-content-wrapper{border-radius:24px;background:#fffffff2;color:var(--ink);box-shadow:0 14px 40px rgba(4,30,52,.35)}
+.cristal .leaflet-popup-content{margin:14px}.cristal .leaflet-popup-tip{background:#fffffff2}
+.cristal .ficha img{border-radius:14px}.cristal .ficha small{text-transform:none;letter-spacing:0;font-size:13px;color:var(--soft)}
+.cristal .ficha .btn{background:var(--ink);min-height:46px}.cristal .ficha a{color:var(--sea)}
+.cristal .solTag{font-family:inherit}
+
+/* ---------- ficha del mirador ---------- */
+.cristal #ficha{position:absolute;z-index:1100;left:var(--lado);right:var(--lado);bottom:var(--abajo);padding:8px 20px 16px;border-radius:30px;background:var(--vidrio);-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .32s}
+.cristal .conHoja #ficha,.cristal .conPunto #ficha{transform:translateY(40px);opacity:0;visibility:hidden}
+.fAsa{display:block;width:100%;height:18px;margin:0 0 2px;padding:0;border:0;background:none;position:relative}
+.fAsa::after{content:'';position:absolute;inset:-8px 0 -4px}
+.fAsa i{display:block;width:36px;height:4px;border-radius:2px;margin:0 auto;background:#0c2a3a3d}
+.fModos{position:relative;z-index:1;display:flex;gap:18px;margin-bottom:8px}
+.fModos button{border:0;background:none;padding:6px 0;margin:-2px 0;min-height:36px;font-size:14px;font-weight:600;color:var(--soft)}
+.fModos button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px 0 #d63f1a}
+.fCab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.cristal .fCab h2{font-size:27px;line-height:1.08}
+.fCab p{margin:5px 0 0;font-size:15px;line-height:1.35;color:var(--soft)}
+.fRed{flex:none;width:44px;height:44px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--suave)}
+.fRed .ico{width:20px;height:20px}.fRed:disabled{opacity:.5}
+.fNota{display:flex;align-items:baseline;gap:6px;margin:16px 0 0}
+.fNota b{font-size:58px;line-height:.86;font-weight:600;letter-spacing:-.05em}
+.fNota span{font-size:15px;font-weight:600;color:var(--soft)}
+.fEsc{position:relative;margin-top:14px;height:6px;border-radius:3px;background:linear-gradient(90deg,#8ba3af 0 35%,#f0c987 35% 55%,#ff9a5a 55% 75%,#f2552c 75%)}
+.fEsc i{position:absolute;top:-5px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px #fff;transition:left .35s}
+#ficha dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin:16px 0 0}
+#ficha dt{font-size:13px;line-height:1.25;color:var(--soft)}#ficha dd{margin:2px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.fBot{display:flex;gap:10px;margin-top:16px}.fBot .btn{margin:0;flex:1}.fBot .fRed{width:50px;height:50px}
+#ficha.plegada :is(.fCab p,.fEsc,dl,.fBot,.fModos){display:none}
+#ficha.plegada .fNota{margin-top:8px}#ficha.plegada .fNota b{font-size:30px}
+@media(max-height:740px){.fCab p{display:none}.fNota{margin-top:10px}.fNota b{font-size:44px}#ficha dl,.fBot{margin-top:12px}.cristal .fCab h2{font-size:23px}.fModos{margin-bottom:4px}}
+
+/* ---------- hoja de zona y planificador ---------- */
+.cristal .sheet{z-index:1100;left:var(--lado);right:var(--lado);bottom:var(--abajo);max-height:min(62%,calc(100% - 250px));border-radius:30px;padding:8px 18px 18px;background:linear-gradient(160deg,rgba(255,255,255,.93),rgba(234,244,248,.84));-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde);scrollbar-width:none;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .32s}
+.cristal .sheet::-webkit-scrollbar{display:none}
+.cristal .sheet.min{transform:translateY(50px);opacity:0;visibility:hidden}
+.cristal .grab .asa{width:36px;height:4px;background:#0c2a3a3d}
+.cristal .grabTxt{background:none;border:0;color:var(--soft);padding:2px 12px}
+
+/* ---------- pestañas ---------- */
+.cristal #nav{position:fixed;z-index:1200;left:var(--lado);right:var(--lado);bottom:calc(16px + env(safe-area-inset-bottom,0px));height:62px;padding:7px;background:none;border:0;gap:2px}
+.cristal #nav button{flex:1 1 0;flex-direction:row;justify-content:center;gap:7px;min-height:48px;padding:0;border-radius:24px;color:var(--ink);font-size:14px;transition:flex-grow .3s cubic-bezier(.2,.8,.2,1),background .2s}
+.cristal #nav button svg{width:23px;height:23px;flex:none;stroke-width:1.8}
+.cristal #nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cristal #nav button.on{flex:0 0 auto;padding:0 15px;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(4,30,52,.16)}
+.cristal #nav button.on span{position:static;width:auto;height:auto;clip-path:none}
+
+/* ---------- las otras pestañas ---------- */
+.cristal .view:not(#v-mapa){position:fixed;inset:0;background:var(--bg);padding:calc(var(--arriba) + 76px) 18px calc(var(--abajo) + 18px)}
+.cristal .view:not(#v-mapa)>h2,.cristal .galTop h2{font-size:34px!important;line-height:1.05}
+.cristal :is(.row,.plBig,.plTile,.plAct,.plTruco,.gChip,.day,.agDia,.fig,.dia,.when div,.when2 div,.solCard,.recCta,.windyOff,.trip span,.desde button,.desde select,.plFiltro,.zBtn){border-color:transparent}
+.cristal :is(.row,.plBig,.plAct,.plTruco,.gChip,.recCta,.when div,.when2 div){border-radius:20px}
+.cristal :is(.fig,.dia,.solCard,.windyOff,.embed,.hero){border-radius:26px}.cristal #swx{border-radius:26px!important}
+.cristal :is(.day,.agDia,.plTile,.cam){border-radius:20px}
+.cristal .row.top{border-color:transparent;box-shadow:inset 0 0 0 2px #d63f1a}.cristal .day.on{border-color:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+.cristal :is(.plBig,.plAct,.plTile).n2{border-color:transparent;box-shadow:inset 0 0 0 1.5px #2a9a5c}
+.cristal .seg{background:var(--suave);border:0;border-radius:24px}
+.cristal .seg button{border-radius:20px;white-space:nowrap}.cristal #galSeg button{white-space:normal}
+.cristal .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(4,30,52,.14)}
+.cristal #camSeg{scrollbar-width:none}.cristal #camSeg button{flex:1 0 auto;padding:10px 15px}
+.cristal .btn{background:var(--ink);color:#fff;border-radius:25px;font-weight:600}
+.cristal .btn.alt{background:var(--suave);color:var(--ink)}
+.cristal .igBtn{background:var(--suave)!important;color:var(--ink)!important;font-weight:600}
+.cristal .igs a{background:var(--suave);color:var(--ink)}
+.cristal .zBtn,.cristal .desde button,.cristal .plFiltro{background:var(--suave)}
+.cristal .desde button.on,.cristal .plFiltro.on,.cristal .agDia.on{background:var(--ink);color:#fff;border-color:transparent}
+.cristal .agDia.on :is(small,i){color:#ffffffc9}
+.cristal .back{color:var(--sea)}
+.cristal :is(.form input,.form select,.from select,.cfEdit input,.cfEdit select){border-radius:16px;background:#fff}
+.cristal .invita{background:var(--card);color:var(--ink);border-radius:26px;padding:18px}.cristal .invita span{color:var(--soft);opacity:1}.cristal .invita .btn{background:var(--ink);color:#fff}
+.cristal .big{border-radius:24px;padding:16px 18px}
+.cristal .plHoy{background:var(--ink);border-radius:26px;padding:18px}.cristal .plHoy .plIco{color:#fff}
+.cristal .medusa{background:var(--card);color:var(--ink);border-radius:20px}.cristal .medusa svg{filter:brightness(.62) saturate(1.6)}
+.cristal .recIni{background:var(--suave);color:var(--ink);font-weight:700}
+.cristal .gLlamar{background:var(--ink);color:#fff!important}
+.cristal .plTruco small{text-transform:none;letter-spacing:0;font-size:13px}
+.cristal .solCab{text-transform:none;letter-spacing:0;font-size:13px}
+.cristal .gal{margin:0;gap:4px;border-radius:26px;overflow:hidden}
+.cristal .nocheBox{margin:30px 0 0;border-radius:30px;padding:24px 18px}
+.cristal :is(em.si){color:#13713f}.cristal em.meh{color:#8a5600}.cristal em.no{color:#b3261e}.cristal .ok{color:#13713f}.cristal #v-noche .ok{color:#7be0a5}
+
+/* ---------- ventanas y avisos ---------- */
+.cristal #modal{background:rgba(6,26,38,.74);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);--card:#fff}
+.cristal #modal:has(.about),.cristal #modal:has(.plDet){background:rgba(6,30,44,.86)}
+.cristal #modal .btn{background:#fff;color:var(--ink)!important}
+.cristal #modal .btn.alt{background:#ffffff24;color:#fff!important}
+.cristal #modal :is(.note,.about small){color:#cfe0e8}
+.cristal #modal{--tq:#5fd6cf}.cristal #modal .row{--tq:#00797d}
+.cristal #nueva{left:var(--lado);right:var(--lado);bottom:var(--abajo);background:var(--ink);border-radius:26px}
+.cristal .toast{bottom:calc(var(--abajo) + 10px);border-radius:22px;color:#fff;background:var(--ink)}
+
+/* ---------- pantallas anchas ---------- */
+@media(min-width:900px){
+  .cristal{--lado:20px}
+  .cristal header,.cristal[data-vista=mapa] header{right:auto;width:400px}
+  .cristal:not([data-vista=mapa]) header{left:calc(50% - 280px);width:560px}
+  .cristal #ficha,.cristal .sheet{right:auto;width:400px;bottom:20px}
+  .cristal .sheet{max-height:calc(100% - 170px)}
+  .cristal #nav{left:calc(50% - 230px);right:auto;width:460px}
+  .cristal[data-vista=mapa] #nav{left:calc(50% - 20px)}
+  .cristal #tip{right:auto;width:380px}
+  .cristal .view:not(#v-mapa){padding-left:max(18px,calc(50% - 380px));padding-right:max(18px,calc(50% - 380px))}
+}
+/* Sin transparencias, si el móvil lo pide o no puede desenfocar */
+@media(prefers-reduced-transparency:reduce){.cristal{--vidrio:#f3f8fa;--desen:none}.cristal :is(.sheet,#zonaMenu,#panelCapas){background:#f3f8fa}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cristal{--vidrio:#f3f8faf2}}
+@media(prefers-reduced-motion:reduce){.cristal :is(#ficha,.sheet,#nav button,.fEsc i){transition:none}}
+
+/* ---------- retoques de lectura ---------- */
+.cristal #now .fl{display:none}
+@media(max-width:379px){.cristal header #now{display:none}.cristal #zonaBtn{padding:0 4px}.cristal[data-vista=mapa] header{padding-left:14px}}
+.cristal .day .sc{display:block}
+.cristal .row .r{flex:none}
+.cristal .view .note a{color:var(--sea)}
+.cristal #modal .plDet em.si{color:#8be8b3}.cristal #modal .plDet em.meh{color:#ffcb7d}.cristal #modal .plDet em.no{color:#ffaba3}
+/* Los colores de la nota, más oscuros cuando son letra sobre blanco */
+.cristal [style*="color:#ff5a3c"]:not([style*=background]){color:#cc3812!important}
+.cristal [style*="color:#ff9a3c"]:not([style*=background]){color:#b25000!important}
+.cristal [style*="color:#e0b860"]:not([style*=background]){color:#80610c!important}
+.cristal [style*="color:#8a9aa3"]:not([style*=background]){color:#566a75!important}
+.fModos button{white-space:nowrap}
+.cristal:is([lang=de],[lang=fr]) .fModos{gap:14px}.cristal:is([lang=de],[lang=fr]) .fModos button{font-size:13px;letter-spacing:-.01em}
+.cristal .solOp{font-size:12px}
+.cristal[lang=fr] .fModos button{white-space:normal;text-align:left;line-height:1.2}
+.fFila{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}.fFila .fNota{margin:0}
+.fFoto{flex:none;width:84px;height:64px;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--suave);box-shadow:0 2px 8px rgba(4,30,52,.22)}
+.fFoto img{width:100%;height:100%;object-fit:cover;display:block}
+#ficha.plegada .fFila{margin-top:6px}#ficha.plegada .fFoto{width:56px;height:40px;border-radius:12px}
+.cristal .conPunto :is(#tip,#banners){visibility:hidden}
+.cristal .leaflet-popup-content .ficha>img{width:100%;height:150px;margin-top:0}
+.cristal .faro{width:20px;height:20px;margin:3px;border:1.5px solid #fff;background:#0c2a3a}.cristal .faro svg{width:11px;height:11px}
+
+/* ---------- Servicios (servicios.js) ---------- */
+#servicios{position:absolute;z-index:1100;left:var(--lado);right:var(--lado);bottom:var(--abajo);max-height:min(54%,calc(100% - 260px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 16px 16px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(234,244,248,.88));-webkit-backdrop-filter:var(--desen);backdrop-filter:var(--desen);box-shadow:var(--borde);transform:translateY(40px);opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .32s}
+#servicios::-webkit-scrollbar{display:none}
+.conServ #servicios{transform:none;opacity:1;visibility:visible}
+.conServ.conPunto #servicios{transform:translateY(40px);opacity:0;visibility:hidden}
+.cristal .conServ #ficha{transform:translateY(40px);opacity:0;visibility:hidden}
+.cristal .conServ .grupo{display:none!important}
+/* Con una subsección abierta, en el mapa solo quedan sus puntos */
+.conCat :is(.prevSol,.pin,.reco,.faro,.ph,.pt){display:none}
+.srvCab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -16px;padding:14px 16px 10px;background:linear-gradient(#f9fcfd 75%,#f9fcfd00)}
+.srvCab h2{flex:1;font-size:22px}.srvCab .fRed{width:40px;height:40px}
+.srvEnl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.srvEnl a{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:21px;background:var(--ink);color:#fff;text-decoration:none;font-size:14px;font-weight:600}.srvEnl .ico{width:16px;height:16px}
+#servicios .note{margin:0 0 10px}
+.srvDe{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;color:var(--soft)}
+.srvDe select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);min-height:42px;padding:0 12px;border:0;border-radius:21px;background:#fff}
+.srvLis{display:grid;gap:6px}
+.srvLis button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px 8px 10px;border:0;border-radius:18px;background:#ffffffb8;text-align:left}
+.srvLis i{width:34px;height:34px;border-radius:11px}.srvLis i .ico{width:18px;height:18px}
+.srvLis div{flex:1;min-width:0}.srvLis b{display:block;font-weight:600;line-height:1.25}.srvLis span{display:block;color:var(--soft);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srvLis em{flex:none;font-style:normal;font-size:13.5px;font-weight:600;color:var(--soft)}
+.srvPin{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 1.5px #fff,0 2px 7px #0005}.srvPin svg{width:16px;height:16px}
+.cristal .ficha .btn{text-decoration:none}.cristal .ficha a.btn{color:#fff}.cristal .ficha a.btn.claro{background:var(--suave);color:var(--ink)}
+.ficha .tHoras{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:2px 0}.cristal .ficha .tHoras b{font:inherit;font-weight:600;letter-spacing:0}
+.ficha .tEnl{display:flex;gap:16px;margin-top:6px}
+@media(min-width:900px){#servicios{right:auto;width:400px;bottom:20px;max-height:calc(100% - 170px)}}
+.srvEnl a{padding:0 13px;font-size:13.5px}.srvEnl{gap:6px}
+@media(max-width:899px){.cristal .conCat :is(#tip,#banners){visibility:hidden}}
+/* Grupo desplegable del panel de capas */
+.pcGrupo{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.pcGrupo>.ico{flex:none;width:20px;height:20px;margin-right:9px;transition:transform .2s}.pcGrupo.abierto>.ico{transform:rotate(180deg)}
+.pcGrupo small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcHijas{margin:2px 0 8px;padding:4px 6px;border-radius:18px;background:#0d2b3a0d}
+.pcLista{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -4px -4px 0;border:0;border-radius:50%;background:none;color:var(--soft)}.pcLista .ico{width:20px;height:20px}
+.srvLis i{flex:none;display:grid;place-items:center;color:#fff}
+.cristal #panelCapas{width:min(326px,calc(100% - 28px))}
+.pcTodo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;border:0;border-radius:22px;background:var(--ink);color:#fff;font:inherit;font-size:14.5px;font-weight:600}.pcTodo .ico{width:17px;height:17px}
+.pcHijas .pcTodo{min-height:40px;margin:2px 0 4px;background:#fff;color:var(--ink)}
+/* Con algún servicio encendido, el resto del mapa queda muy flojo */
+#v-mapa :is(.prevSol,.pin,.reco,.faro,.ph,.pt){transition:opacity .25s}
+.conSuave :is(.prevSol,.pin,.reco,.faro,.ph,.pt){opacity:.16!important}
