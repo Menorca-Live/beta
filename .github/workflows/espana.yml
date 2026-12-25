@@ -1,0 +1,34 @@
+name: España
+# Una vez al mes: miradores, cumbres, playas, pueblos y servicios de toda España -> carpeta espana/ (los usa el buscador de zonas).
+# Este archivo no se edita aquí: viene de beta-bot/espana.yml del repositorio principal, con scripts/publicar-beta.mjs.
+on:
+  schedule:
+    - cron: '17 4 24 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: espana
+  cancel-in-progress: false
+jobs:
+  espana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install -q duckdb==2.0.1 shapely==2.1.2
+      - run: python beta-bot/espana.py "$RUNNER_TEMP/espana" "$RUNNER_TEMP/cache"
+      # La rama «datos» guarda solo la última versión: de ahí la coge publicar-beta.mjs al subir código nuevo
+      - name: Guardar
+        run: |
+          git config --global user.name "espana-bot"
+          git config --global user.email "espana-bot@users.noreply.github.com"
+          git checkout -q --orphan datos-nuevo && git rm -rfq --cached . && git clean -fdxq
+          cp -r "$RUNNER_TEMP/espana" espana && git add espana && git commit -q -m "Datos de España" && git push -q -f origin datos-nuevo:datos
+          git fetch -q origin main && git checkout -q -f -B main origin/main
+          rm -rf espana && cp -r "$RUNNER_TEMP/espana" espana && git add -A espana
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Datos de España" && git push -q origin main
